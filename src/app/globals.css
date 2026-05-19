@@ -242,3 +242,44 @@
     animation: fade-up 600ms ease-out both;
   }
 }
+
+/* Print rules — used for thermal receipt + A4 fallback */
+@media print {
+  /* Hide chrome (sidebar, headers) when printing */
+  aside,
+  header.print\:hidden,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Reset backgrounds to white, remove shadows for ink-friendly output */
+  body,
+  main,
+  .glass,
+  .bg-background,
+  .bg-card {
+    background: white !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Disable transitions/animations during print */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Hide the orb decorations */
+  .bg-orbs::before,
+  .bg-orbs::after {
+    display: none !important;
+  }
+
+  /* Make sure black text on white */
+  body {
+    color: #000 !important;
+  }
+}
