@@ -28,10 +28,13 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  const isDashboardRoute = pathname.startsWith('/tenant') || pathname.startsWith('/superadmin')
+  const isProtectedRoute =
+    pathname.startsWith('/tenant') ||
+    pathname.startsWith('/superadmin') ||
+    pathname.startsWith('/onboarding')
   const isAuthRoute = pathname.startsWith('/login') || pathname.startsWith('/signup')
 
-  if (!user && isDashboardRoute) {
+  if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     return NextResponse.redirect(url)

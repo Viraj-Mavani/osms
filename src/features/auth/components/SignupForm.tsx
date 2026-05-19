@@ -2,15 +2,18 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function SignupForm() {
+  const router = useRouter()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,7 +22,7 @@ export default function SignupForm() {
     setLoading(true)
 
     const supabase = createClient()
-    const { error: authError } = await supabase.auth.signUp({
+    const { data, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName } },
@@ -31,76 +34,76 @@ export default function SignupForm() {
       return
     }
 
-    setSuccess(true)
-    setLoading(false)
-  }
+    // With email confirmation disabled, signUp returns a session immediately.
+    // If somehow no session is present (e.g. confirmation re-enabled), sign in.
+    if (!data.session) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
+      if (signInError) {
+        setError(signInError.message)
+        setLoading(false)
+        return
+      }
+    }
 
-  if (success) {
-    return (
-      <div className="rounded-md bg-green-50 px-4 py-6 text-center text-sm text-green-700">
-        <p className="font-medium">Check your email</p>
-        <p className="mt-1 text-green-600">
-          We sent a confirmation link to <strong>{email}</strong>. Click it to activate your
-          account and set up your store.
-        </p>
-      </div>
-    )
+    router.push('/onboarding')
+    router.refresh()
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>
+        <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
       )}
+
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="fullName" className="text-sm font-medium text-zinc-700">
-          Full name
-        </label>
-        <input
+        <Label htmlFor="fullName">Full name</Label>
+        <Input
           id="fullName"
           type="text"
           required
           autoComplete="name"
+          placeholder="Jane Doe"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
         />
       </div>
+
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-700">
-          Email
-        </label>
-        <input
+        <Label htmlFor="email">Work email</Label>
+        <Input
           id="email"
           type="email"
           required
           autoComplete="email"
+          placeholder="you@store.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
         />
       </div>
+
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-zinc-700">
-          Password
-        </label>
-        <input
+        <Label htmlFor="password">Password</Label>
+        <Input
           id="password"
           type="password"
           required
           minLength={8}
           autoComplete="new-password"
+          placeholder="Minimum 8 characters"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900"
         />
       </div>
-      <Button type="submit" disabled={loading} className="w-full">
-        {loading ? 'Creating account…' : 'Create account'}
+
+      <Button type="submit" disabled={loading} className="mt-1 w-full">
+        {loading ? 'Creating your account…' : 'Create account'}
       </Button>
-      <p className="text-center text-sm text-zinc-500">
+
+      <p className="text-center text-sm text-muted-foreground">
         Already have an account?{' '}
-        <Link href="/login" className="font-medium text-zinc-900 underline-offset-2 hover:underline">
+        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

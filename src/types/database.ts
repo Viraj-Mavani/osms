@@ -13,6 +13,7 @@ export type Database = {
           store_name: string
           tax_id: string | null
           logo_url: string | null
+          address: string | null
           created_at: string
           updated_at: string
         }
@@ -21,6 +22,7 @@ export type Database = {
           store_name: string
           tax_id?: string | null
           logo_url?: string | null
+          address?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -28,6 +30,7 @@ export type Database = {
           store_name?: string
           tax_id?: string | null
           logo_url?: string | null
+          address?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -124,10 +127,18 @@ export type Database = {
           od_cyl: number | null
           od_axis: number | null
           od_add: number | null
+          od_va: string | null
+          od_spl: number | null
+          od_dv: number | null
+          od_nv: number | null
           os_sph: number | null
           os_cyl: number | null
           os_axis: number | null
           os_add: number | null
+          os_va: string | null
+          os_spl: number | null
+          os_dv: number | null
+          os_nv: number | null
           pd: number | null
           notes: string | null
           created_at: string
@@ -141,10 +152,18 @@ export type Database = {
           od_cyl?: number | null
           od_axis?: number | null
           od_add?: number | null
+          od_va?: string | null
+          od_spl?: number | null
+          od_dv?: number | null
+          od_nv?: number | null
           os_sph?: number | null
           os_cyl?: number | null
           os_axis?: number | null
           os_add?: number | null
+          os_va?: string | null
+          os_spl?: number | null
+          os_dv?: number | null
+          os_nv?: number | null
           pd?: number | null
           notes?: string | null
           created_at?: string
@@ -154,10 +173,18 @@ export type Database = {
           od_cyl?: number | null
           od_axis?: number | null
           od_add?: number | null
+          od_va?: string | null
+          od_spl?: number | null
+          od_dv?: number | null
+          od_nv?: number | null
           os_sph?: number | null
           os_cyl?: number | null
           os_axis?: number | null
           os_add?: number | null
+          os_va?: string | null
+          os_spl?: number | null
+          os_dv?: number | null
+          os_nv?: number | null
           pd?: number | null
           notes?: string | null
         }

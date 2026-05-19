@@ -9,7 +9,7 @@ export default async function SuperAdminPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('*')
+    .select('role')
     .eq('id', user!.id)
     .single()
 
@@ -18,11 +18,23 @@ export default async function SuperAdminPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 p-8">
-      <div className="w-full max-w-2xl rounded-xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold text-zinc-900">Super Admin Panel</h1>
-        <p className="mt-2 text-sm text-zinc-500">Platform-level administration. Tenant management coming next.</p>
+    <div className="p-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          Super Admin
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Platform-level administration.
+        </p>
       </div>
-    </main>
+
+      <div className="glass card-lift rounded-2xl p-8">
+        <h2 className="text-base font-medium text-foreground">Tenant management coming soon</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Onboard/offboard stores, manage subscription tiers, and view global platform
+          revenue from this panel.
+        </p>
+      </div>
+    </div>
   )
 }
