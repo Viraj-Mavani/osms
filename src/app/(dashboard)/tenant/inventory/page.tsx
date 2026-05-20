@@ -35,6 +35,7 @@ export default async function InventoryPage({ searchParams }: Props) {
   if (q) query = query.or(`brand.ilike.%${q}%,model_name.ilike.%${q}%,sku.ilike.%${q}%,barcode.ilike.%${q}%`)
   if (type) query = query.eq('item_type', type)
   if (stockFilter === 'out') query = query.eq('stock_qty', 0)
+  query = query.limit(200)
 
   const { data: items } = await query
   const filtered = stockFilter === 'low' && items

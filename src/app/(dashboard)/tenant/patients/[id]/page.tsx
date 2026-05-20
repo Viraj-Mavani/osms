@@ -50,7 +50,7 @@ export default async function PatientProfilePage({ params }: Props) {
   const [eyeRecordsRes, ordersRes] = await Promise.all([
     supabase
       .from('eye_records')
-      .select('*')
+      .select('id, od_sph, od_cyl, od_axis, od_add, od_va, od_spl, od_dv, od_nv, os_sph, os_cyl, os_axis, os_add, os_va, os_spl, os_dv, os_nv, pd, notes, created_at')
       .eq('patient_id', id)
       .order('created_at', { ascending: false }),
     supabase

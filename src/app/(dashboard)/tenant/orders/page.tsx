@@ -28,6 +28,7 @@ export default async function OrdersPage() {
       order_items ( id )
     `)
     .order('created_at', { ascending: false })
+    .limit(200)
 
   const list = ((orders ?? []) as unknown) as OrderRow[]
   const isEmpty = list.length === 0

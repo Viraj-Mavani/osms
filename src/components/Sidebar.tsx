@@ -65,7 +65,6 @@ export default function Sidebar({
             width={36}
             height={36}
             className="h-9 w-9 rounded-lg object-cover ring-1 ring-sidebar-border"
-            unoptimized
           />
         ) : (
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">

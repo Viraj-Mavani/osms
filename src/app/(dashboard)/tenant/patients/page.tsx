@@ -18,6 +18,7 @@ export default async function PatientsPage({ searchParams }: Props) {
     .from('patients')
     .select('id, name, phone, age, gender, created_at')
     .order('created_at', { ascending: false })
+    .limit(150)
 
   if (search) {
     query = query.or(`name.ilike.%${search}%,phone.ilike.%${search}%`)
