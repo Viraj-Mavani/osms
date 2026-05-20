@@ -68,15 +68,7 @@ export default function GlobalSearch() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // Barcode scan while palette is closed → open it with the scanned code as query
-  useBarcode({
-    onScan: (code) => {
-      setQuery(code)
-      setOpen(true)
-    },
-  })
-
-  // Debounced search — state changes happen inside async callbacks/timers
+// Debounced search — state changes happen inside async callbacks/timers
   // (not synchronously in the effect body) to avoid render-cascading.
   useEffect(() => {
     if (!open) return
@@ -109,8 +101,22 @@ export default function GlobalSearch() {
     }
   }, [query, open])
 
+  // Active only while the palette is open — does not open it on scan.
+  useBarcode({
+    paused: !open,
+    onScan: (code) => setQuery(code),
+  })
+
+  const handleOpenChange = (value: boolean) => {
+    setOpen(value)
+    if (!value) {
+      setQuery('')
+      setResults(EMPTY)
+    }
+  }
+
   const go = (href: string) => {
-    setOpen(false)
+    handleOpenChange(false)
     router.push(href)
   }
 
@@ -118,7 +124,7 @@ export default function GlobalSearch() {
     results.patients.length + results.inventory.length + results.orders.length > 0
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} commandProps={{ shouldFilter: false }}>
+    <CommandDialog open={open} onOpenChange={handleOpenChange} commandProps={{ shouldFilter: false }}>
       <CommandInput
         placeholder="Search patients, inventory, orders…"
         value={query}
