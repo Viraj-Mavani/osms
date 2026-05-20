@@ -6,7 +6,6 @@ import {
   User,
   Calendar,
   ShoppingCart,
-  Eye,
   Plus,
   ClipboardList,
 } from 'lucide-react'

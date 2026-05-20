@@ -5,7 +5,8 @@
       "Bash(npx shadcn@latest init -d)",
       "PowerShell(New-Item -ItemType Directory -Force -Path \"d:\\\\Projects\\\\osms\\\\supabase\\\\migrations\")",
       "Bash(npm run *)",
-      "Bash(npx supabase *)"
+      "Bash(npx supabase *)",
+      "Bash(npx shadcn@latest add tabs command --yes)"
     ]
   }
 }

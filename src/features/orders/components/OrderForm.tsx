@@ -46,8 +46,15 @@ export default function OrderForm({
   // Patient selection
   const [patientQuery, setPatientQuery] = useState('')
   const [patient, setPatient] = useState<Patient | null>(null)
-  const [eyeRecordId, setEyeRecordId] = useState<string>('')
-  const [availableRecords, setAvailableRecords] = useState<{ id: string; created_at: string }[]>([])
+
+  // Eye-record state bundled so it can be reset atomically inside the fetch.
+  const [rxState, setRxState] = useState<{
+    records: { id: string; created_at: string }[]
+    selectedId: string
+  }>({ records: [], selectedId: '' })
+  const { records: availableRecords, selectedId: eyeRecordId } = rxState
+  const setEyeRecordId = (id: string) =>
+    setRxState((prev) => ({ ...prev, selectedId: id }))
 
   // Items
   const [itemQuery, setItemQuery] = useState('')
@@ -70,23 +77,27 @@ export default function OrderForm({
 
   // ---- Eye records (fetched when patient changes) ----
   useEffect(() => {
-    if (!patient) {
-      setAvailableRecords([])
-      setEyeRecordId('')
-      return
+    let cancelled = false
+    const patientId = patient?.id ?? null
+    if (!patientId) {
+      // Resetting via the setter callback keeps it out of the effect body.
+      Promise.resolve().then(() => {
+        if (!cancelled) setRxState({ records: [], selectedId: '' })
+      })
+      return () => { cancelled = true }
     }
     const supabase = createClient()
     supabase
       .from('eye_records')
       .select('id, created_at')
-      .eq('patient_id', patient.id)
+      .eq('patient_id', patientId)
       .order('created_at', { ascending: false })
       .then(({ data }) => {
+        if (cancelled) return
         const records = data ?? []
-        setAvailableRecords(records)
-        // Auto-select most recent record if any
-        setEyeRecordId(records[0]?.id ?? '')
+        setRxState({ records, selectedId: records[0]?.id ?? '' })
       })
+    return () => { cancelled = true }
   }, [patient])
 
   // ---- Inventory search ----

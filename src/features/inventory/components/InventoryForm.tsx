@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ScanBarcode, Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'

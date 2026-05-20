@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import { GlobalSearchTrigger } from '@/components/GlobalSearch'
 import type { Profile, Tenant } from '@/types/database'
 
 type NavLink = {
@@ -80,6 +81,13 @@ export default function Sidebar({
           </p>
         </div>
       </div>
+
+      {/* Search trigger (skipped for superadmin since they don't have tenant data to search) */}
+      {profile.role !== 'superadmin' && (
+        <div className="px-3 pb-3">
+          <GlobalSearchTrigger />
+        </div>
+      )}
 
       {/* Nav links */}
       <nav className="flex-1 space-y-0.5 px-3">
