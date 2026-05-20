@@ -1,9 +1,9 @@
 import Link from 'next/link'
-import { Plus, Search, Users } from 'lucide-react'
+import { Plus, Users } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import PatientList from '@/features/patients/components/PatientList'
+import PatientSearch from '@/features/patients/components/PatientSearch'
 
 export const metadata = { title: 'Patients — OSMS' }
 
@@ -50,24 +50,7 @@ export default async function PatientsPage({ searchParams }: Props) {
       </div>
 
       {/* Search bar */}
-      <form action="/tenant/patients" method="GET" className="mb-5 flex max-w-md gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="q"
-            defaultValue={search}
-            placeholder="Search by name or phone…"
-            className="pl-8"
-          />
-        </div>
-        {search && (
-          <Link href="/tenant/patients">
-            <Button type="button" variant="outline">
-              Clear
-            </Button>
-          </Link>
-        )}
-      </form>
+      <PatientSearch initialQ={search} />
 
       {/* List */}
       {patients && patients.length > 0 ? (

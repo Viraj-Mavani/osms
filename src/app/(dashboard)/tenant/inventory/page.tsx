@@ -1,20 +1,13 @@
 import Link from 'next/link'
-import { Plus, Search, Package } from 'lucide-react'
+import { Plus, Package } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import InventoryList from '@/features/inventory/components/InventoryList'
+import InventoryFilters from '@/features/inventory/components/InventoryFilters'
 import type { InventoryItemType } from '@/types/database'
 
 export const metadata = { title: 'Inventory — OSMS' }
 
-const TYPE_OPTIONS: { value: '' | InventoryItemType; label: string }[] = [
-  { value: '', label: 'All types' },
-  { value: 'frame', label: 'Frames' },
-  { value: 'lens', label: 'Lenses' },
-  { value: 'contact_lens', label: 'Contact lenses' },
-  { value: 'accessory', label: 'Accessories' },
-]
 
 type Props = {
   searchParams: Promise<{ q?: string; type?: string; stock?: string }>
@@ -66,41 +59,7 @@ export default async function InventoryPage({ searchParams }: Props) {
       </div>
 
       {/* Filters */}
-      <form action="/tenant/inventory" method="GET" className="mb-5 flex flex-wrap gap-2">
-        <div className="relative min-w-[16rem] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="q"
-            defaultValue={q}
-            placeholder="Brand, model, SKU, or barcode…"
-            className="pl-8"
-          />
-        </div>
-        <select
-          name="type"
-          defaultValue={type}
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          {TYPE_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </select>
-        <select
-          name="stock"
-          defaultValue={stockFilter}
-          className="h-8 rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <option value="">Any stock</option>
-          <option value="low">Low stock</option>
-          <option value="out">Out of stock</option>
-        </select>
-        <Button type="submit" variant="outline">Filter</Button>
-        {(q || type || stockFilter) && (
-          <Link href="/tenant/inventory">
-            <Button type="button" variant="ghost">Clear</Button>
-          </Link>
-        )}
-      </form>
+      <InventoryFilters initialQ={q} initialType={type} initialStock={stockFilter} />
 
       {filtered.length > 0 ? (
         <InventoryList items={filtered} />

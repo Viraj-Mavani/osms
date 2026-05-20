@@ -17,6 +17,7 @@ import {
   CommandItem,
   CommandSeparator,
 } from '@/components/ui/command'
+import { useBarcode } from '@/hooks/useBarcode'
 
 type PatientHit = { id: string; name: string; phone: string }
 type InventoryHit = {
@@ -67,6 +68,14 @@ export default function GlobalSearch() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Barcode scan while palette is closed → open it with the scanned code as query
+  useBarcode({
+    onScan: (code) => {
+      setQuery(code)
+      setOpen(true)
+    },
+  })
+
   // Debounced search — state changes happen inside async callbacks/timers
   // (not synchronously in the effect body) to avoid render-cascading.
   useEffect(() => {
@@ -109,7 +118,7 @@ export default function GlobalSearch() {
     results.patients.length + results.inventory.length + results.orders.length > 0
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={setOpen} commandProps={{ shouldFilter: false }}>
       <CommandInput
         placeholder="Search patients, inventory, orders…"
         value={query}
