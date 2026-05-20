@@ -246,7 +246,8 @@ INSERT INTO "public"."order_items" ("id", "order_id", "inventory_id", "quantity"
 --
 
 INSERT INTO "storage"."buckets" ("id", "name", "owner", "created_at", "updated_at", "public", "avif_autodetection", "file_size_limit", "allowed_mime_types", "owner_id", "type") VALUES
-	('logos', 'logos', NULL, '2026-05-19 22:01:54.964871+00', '2026-05-19 22:01:54.964871+00', true, false, NULL, NULL, NULL, 'STANDARD');
+	('logos', 'logos', NULL, '2026-05-19 22:01:54.964871+00', '2026-05-19 22:01:54.964871+00', true, false, NULL, NULL, NULL, 'STANDARD')
+ON CONFLICT (id) DO NOTHING;
 
 
 --

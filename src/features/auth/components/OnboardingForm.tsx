@@ -23,6 +23,7 @@ export default function OnboardingForm({ userId }: { userId: string }) {
 
     const supabase = createClient()
 
+    // Upload logo first (if provided) — storage policy allows authenticated uploads
     let logoUrl: string | null = null
     if (logoFile) {
       const ext = logoFile.name.split('.').pop()
@@ -41,30 +42,17 @@ export default function OnboardingForm({ userId }: { userId: string }) {
       logoUrl = data.publicUrl
     }
 
-    const { data: tenant, error: tenantError } = await supabase
-      .from('tenants')
-      .insert({
-        store_name: storeName,
-        tax_id: taxId || null,
-        address: address || null,
-        logo_url: logoUrl,
-      })
-      .select('id')
-      .single()
+    // SECURITY DEFINER RPC: bypasses RLS, atomically inserts tenant + links profile.
+    // Idempotent: returns existing tenant_id if the profile already has one.
+    const { error: rpcError } = await supabase.rpc('create_tenant_and_link_profile', {
+      p_store_name: storeName,
+      p_tax_id:     taxId     || null,
+      p_address:    address   || null,
+      p_logo_url:   logoUrl,
+    })
 
-    if (tenantError || !tenant) {
-      setError(tenantError?.message ?? 'Could not create store')
-      setLoading(false)
-      return
-    }
-
-    const { error: profileError } = await supabase
-      .from('profiles')
-      .update({ tenant_id: tenant.id, role: 'store_admin' })
-      .eq('id', userId)
-
-    if (profileError) {
-      setError(profileError.message)
+    if (rpcError) {
+      setError(rpcError.message)
       setLoading(false)
       return
     }

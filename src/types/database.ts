@@ -300,7 +300,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_tenant_and_link_profile: {
+        Args: {
+          p_store_name: string
+          p_tax_id?:    string | null
+          p_address?:   string | null
+          p_logo_url?:  string | null
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
