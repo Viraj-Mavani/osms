@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import EyeRecordForm from '@/features/patients/components/EyeRecordForm'
 
 export const metadata = { title: 'New Eye Record — OSMS' }
@@ -12,21 +13,15 @@ export default async function NewEyeRecordPage({ params }: Props) {
   const { id } = await params
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tenant_id')
-    .eq('id', user!.id)
-    .single()
+  // Profile guard (cached) and patient fetch run in parallel — no waterfall.
+  const [profile, patientRes] = await Promise.all([
+    getCurrentProfile(),
+    supabase.from('patients').select('id, name').eq('id', id).single(),
+  ])
 
   if (!profile?.tenant_id) redirect('/onboarding')
 
-  const { data: patient } = await supabase
-    .from('patients')
-    .select('id, name')
-    .eq('id', id)
-    .single()
-
+  const patient = patientRes.data
   if (!patient) notFound()
 
   return (
@@ -51,7 +46,7 @@ export default async function NewEyeRecordPage({ params }: Props) {
         <EyeRecordForm
           tenantId={profile.tenant_id}
           patientId={patient.id}
-          recordedBy={user!.id}
+          recordedBy={profile.id}
         />
       </div>
     </div>

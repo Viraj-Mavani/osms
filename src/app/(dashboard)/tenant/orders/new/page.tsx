@@ -2,31 +2,29 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import OrderForm from '@/features/orders/components/OrderForm'
 
 export const metadata = { title: 'New Order — OSMS' }
 
 export default async function NewOrderPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tenant_id')
-    .eq('id', user!.id)
-    .single()
-
+  // Cached: the tenant_id was already resolved by the layout/sidebar this request.
+  const profile = await getCurrentProfile()
   if (!profile?.tenant_id) redirect('/onboarding')
 
+  const supabase = await createClient()
   const [patientsRes, inventoryRes] = await Promise.all([
     supabase
       .from('patients')
       .select('id, name, phone')
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(500),
     supabase
       .from('inventory')
       .select('id, sku, barcode, brand, model_name, selling_price, stock_qty')
       .gt('stock_qty', 0)
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(1000),
   ])
 
   return (

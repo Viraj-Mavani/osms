@@ -1,21 +1,14 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import PatientForm from '@/features/patients/components/PatientForm'
 
 export const metadata = { title: 'New Patient — OSMS' }
 
 export default async function NewPatientPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tenant_id')
-    .eq('id', user!.id)
-    .single()
-
+  // Cached: shared with the layout/sidebar render this request.
+  const profile = await getCurrentProfile()
   if (!profile?.tenant_id) redirect('/onboarding')
 
   return (

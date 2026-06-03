@@ -28,11 +28,16 @@ export default async function InventoryPage({ searchParams }: Props) {
   if (q) query = query.or(`brand.ilike.%${q}%,model_name.ilike.%${q}%,sku.ilike.%${q}%,barcode.ilike.%${q}%`)
   if (type) query = query.eq('item_type', type)
   if (stockFilter === 'out') query = query.eq('stock_qty', 0)
+  // The "low" view never includes out-of-stock items, so exclude them at the DB
+  // level. This trims the payload and keeps the 200-row window filled with real
+  // low-stock candidates. The `stock_qty <= min_alert_qty` half is a column-to-
+  // column comparison PostgREST can't express, so it stays in memory below.
+  if (stockFilter === 'low') query = query.gt('stock_qty', 0)
   query = query.limit(200)
 
   const { data: items } = await query
   const filtered = stockFilter === 'low' && items
-    ? items.filter((i) => i.stock_qty <= i.min_alert_qty && i.stock_qty > 0)
+    ? items.filter((i) => i.stock_qty <= i.min_alert_qty)
     : items ?? []
 
   return (

@@ -5,6 +5,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import { nowMs, startOfTodayIso, daysAgoIso } from '@/lib/time'
 import MetricCard from '@/features/dashboard/components/MetricCard'
 import AlertList from '@/features/dashboard/components/AlertList'
@@ -18,12 +19,8 @@ function formatCurrency(n: number) {
 
 export default async function TenantDashboardPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, tenant_id, role')
-    .eq('id', user!.id)
-    .single()
+  // Cached: shared with the layout/sidebar render this request — no extra round-trip.
+  const profile = await getCurrentProfile()
 
   const firstName = profile?.full_name?.split(' ')[0]
   const todayIso = startOfTodayIso()
@@ -91,10 +88,9 @@ export default async function TenantDashboardPage() {
   const readyCount = readyRes.count ?? 0
 
   const allInventory = inventoryRes.data ?? []
-  const lowStock = allInventory
-    .filter((i) => i.stock_qty <= i.min_alert_qty)
-    .slice(0, 5)
-  const lowStockCount = allInventory.filter((i) => i.stock_qty <= i.min_alert_qty).length
+  const lowStockItems = allInventory.filter((i) => i.stock_qty <= i.min_alert_qty)
+  const lowStock = lowStockItems.slice(0, 5)
+  const lowStockCount = lowStockItems.length
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const overduePickups = ((overdueRes.data ?? []) as any[]).map((o) => ({

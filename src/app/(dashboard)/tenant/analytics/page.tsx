@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import { nowMs } from '@/lib/time'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import RevenueReport from '@/features/billing/components/RevenueReport'
@@ -20,12 +21,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   const sp = await searchParams
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user!.id)
-    .single()
+  // Cached: shared with the layout/sidebar render this request.
+  const profile = await getCurrentProfile()
 
   // Store admins only — staff is redirected back to dashboard.
   if (profile?.role !== 'store_admin' && profile?.role !== 'superadmin') {

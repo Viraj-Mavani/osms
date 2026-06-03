@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useOptimistic, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Package2, Clock3, CheckCircle2, Phone } from 'lucide-react'
@@ -42,23 +42,40 @@ function formatDate(iso: string) {
 export default function OrderKanban({ orders }: { orders: OrderRow[] }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
-  const [updatingId, setUpdatingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  const advance = async (orderId: string, nextStatus: OrderRow['status']) => {
-    setUpdatingId(orderId)
-    const supabase = createClient()
-    await supabase
-      .from('orders')
-      .update({ status: nextStatus, updated_at: new Date().toISOString() })
-      .eq('id', orderId)
-    setUpdatingId(null)
-    startTransition(() => router.refresh())
+  // The card moves columns the instant the button is clicked; the DB write and
+  // server re-render happen in the background. If the write fails, router.refresh()
+  // re-reads the true state and the optimistic move is discarded automatically.
+  const [optimisticOrders, moveOrder] = useOptimistic(
+    orders,
+    (state, update: { id: string; status: OrderRow['status'] }) =>
+      state.map((o) => (o.id === update.id ? { ...o, status: update.status } : o)),
+  )
+
+  const advance = (orderId: string, nextStatus: OrderRow['status']) => {
+    setError(null)
+    startTransition(async () => {
+      moveOrder({ id: orderId, status: nextStatus })
+      const supabase = createClient()
+      const { error: updateErr } = await supabase
+        .from('orders')
+        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .eq('id', orderId)
+      if (updateErr) setError('Could not update the order. Please try again.')
+      router.refresh()
+    })
   }
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
+      {error && (
+        <div className="md:col-span-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </div>
+      )}
       {COLUMNS.map((col) => {
-        const colOrders = orders.filter((o) => o.status === col.key)
+        const colOrders = optimisticOrders.filter((o) => o.status === col.key)
         const Icon = col.icon
         return (
           <div
@@ -137,11 +154,11 @@ export default function OrderKanban({ orders }: { orders: OrderRow[] }) {
                     {col.next && (
                       <button
                         type="button"
-                        disabled={updatingId === order.id || pending}
+                        disabled={pending}
                         onClick={() => advance(order.id, col.next!)}
                         className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
                       >
-                        {updatingId === order.id ? 'Updating…' : col.nextLabel}
+                        {col.nextLabel}
                         <ArrowRight className="h-3 w-3" />
                       </button>
                     )}

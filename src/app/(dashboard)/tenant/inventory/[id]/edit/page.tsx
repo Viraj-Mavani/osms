@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentProfile } from '@/lib/auth'
 import InventoryForm from '@/features/inventory/components/InventoryForm'
 
 export const metadata = { title: 'Edit Inventory Item — OSMS' }
@@ -11,21 +12,20 @@ type Props = { params: Promise<{ id: string }> }
 export default async function EditInventoryPage({ params }: Props) {
   const { id } = await params
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('tenant_id')
-    .eq('id', user!.id)
-    .single()
+
+  // Profile guard (cached) and item fetch run in parallel — no waterfall.
+  const [profile, itemRes] = await Promise.all([
+    getCurrentProfile(),
+    supabase
+      .from('inventory')
+      .select('id, sku, barcode, item_type, brand, model_name, cost_price, selling_price, stock_qty, min_alert_qty')
+      .eq('id', id)
+      .single(),
+  ])
 
   if (!profile?.tenant_id) redirect('/onboarding')
 
-  const { data: item } = await supabase
-    .from('inventory')
-    .select('id, sku, barcode, item_type, brand, model_name, cost_price, selling_price, stock_qty, min_alert_qty')
-    .eq('id', id)
-    .single()
-
+  const item = itemRes.data
   if (!item) notFound()
 
   return (
